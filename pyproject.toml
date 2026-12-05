@@ -32,7 +32,7 @@ torch = ["torch>=2.0", "torchvision>=0.15"]
 fedcl-bench = "fedcl_bench.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/xinchen-zjut/fedcl-bench"
+Homepage = "https://github.com/xiaohuolong12345678-design/fedcl-bench"
 
 [tool.setuptools.packages.find]
 where = ["src"]
