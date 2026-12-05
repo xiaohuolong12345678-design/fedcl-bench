@@ -1,0 +1,33 @@
+{
+ "out": "results/raw",
+ "dataset": "femnist",
+ "num_tasks": 10,
+ "rounds_per_task": 10,
+ "local_epochs": 2,
+ "batch_size": 64,
+ "norm": "gn",
+ "grid": {
+  "method": [
+   "replay",
+   "derpp"
+  ],
+  "partitioner": [
+   "writer"
+  ],
+  "alpha": [
+   0.5
+  ],
+  "n_clients": [
+   10
+  ],
+  "order": [
+   "seed1",
+   "seed2"
+  ],
+  "seed": [
+   0,
+   1,
+   2
+  ]
+ }
+}

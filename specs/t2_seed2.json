@@ -1,0 +1,33 @@
+{
+ "rounds_per_task": 30,
+ "local_epochs": 2,
+ "batch_size": 64,
+ "norm": "bn",
+ "dataset": "cifar100",
+ "num_tasks": 10,
+ "partitioner": "dirichlet",
+ "out": "results/raw",
+ "n_clients": 10,
+ "grid": {
+  "method": [
+   "fedprox",
+   "ewc",
+   "lwf",
+   "replay",
+   "derpp",
+   "gdumb"
+  ],
+  "alpha": [
+   0.1,
+   0.5
+  ],
+  "order": [
+   "seed1"
+  ],
+  "seed": [
+   0,
+   1,
+   2
+  ]
+ }
+}

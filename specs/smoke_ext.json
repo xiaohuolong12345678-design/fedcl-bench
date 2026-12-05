@@ -1,0 +1,17 @@
+{
+ "out": "results/smoke_ext",
+ "dataset": "cifar100",
+ "num_tasks": 10,
+ "rounds_per_task": 2,
+ "local_epochs": 1,
+ "batch_size": 64,
+ "norm": "bn",
+ "partitioner": "dirichlet",
+ "grid": {
+  "method": ["naive"],
+  "n_clients": [5],
+  "alpha": [0.5],
+  "order": ["seed1"],
+  "seed": [0]
+ }
+}

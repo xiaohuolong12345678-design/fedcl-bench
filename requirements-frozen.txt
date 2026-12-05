@@ -1,0 +1,11 @@
+# Environment frozen for benchmark reproducibility (2026-09-06)
+# Python 3.11 (miniconda env p2seg)
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
+numpy>=1.26
+scipy==1.17.1
+pandas>=2.0
+statsmodels==0.15.0
+matplotlib>=3.9
+pyarrow==25.0.1
+Pillow>=10.0

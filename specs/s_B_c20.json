@@ -1,0 +1,29 @@
+{
+ "out": "results/raw",
+ "dataset": "cifar100",
+ "num_tasks": 10,
+ "rounds_per_task": 30,
+ "local_epochs": 2,
+ "batch_size": 64,
+ "norm": "bn",
+ "partitioner": "dirichlet",
+ "method": "fecam",
+ "grid": {
+  "n_clients": [
+   20
+  ],
+  "alpha": [
+   0.1,
+   0.5,
+   "iid"
+  ],
+  "order": [
+   "seed1",
+   "seed2"
+  ],
+  "seed": [
+   0,
+   1
+  ]
+ }
+}

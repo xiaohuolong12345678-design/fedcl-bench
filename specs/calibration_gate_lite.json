@@ -1,0 +1,27 @@
+{
+ "out": "results/calibration",
+ "dataset": "cifar100",
+ "num_tasks": 10,
+ "n_clients": 10,
+ "alpha": 0.5,
+ "order": "identity",
+ "partitioner": "dirichlet",
+ "local_epochs": 2,
+ "batch_size": 64,
+ "grid": {
+  "method": [
+   "derpp"
+  ],
+  "rounds_per_task": [
+   30
+  ],
+  "norm": [
+   "bn",
+   "gn"
+  ],
+  "seed": [
+   0,
+   1
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "out": "results/raw",
+ "dataset": "cifar100",
+ "num_tasks": 10,
+ "rounds_per_task": 30,
+ "local_epochs": 2,
+ "batch_size": 64,
+ "norm": "bn",
+ "partitioner": "dirichlet",
+ "grid": {
+  "method": ["naive", "derpp", "replay"],
+  "n_clients": [5, 20, 50],
+  "alpha": [0.1, 0.5, "iid"],
+  "order": ["seed1", "seed2"],
+  "seed": [0, 1]
+ }
+}

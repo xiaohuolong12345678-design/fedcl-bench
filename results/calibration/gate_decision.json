@@ -1,0 +1,28 @@
+{
+ "gate": {
+  "bn": {
+   "naive30_lasttask": 0.71225,
+   "n_seeds": 4,
+   "cent30_final": 0.07980000000000001,
+   "cent30_lasttask": 0.798,
+   "derpp30_final": 0.3025,
+   "naive30_final": 0.07122500000000001,
+   "G1_learn>=0.45": true,
+   "G2_centlearn>=0.55": true,
+   "G3_signal": true
+  },
+  "gn": {
+   "naive30_lasttask": 0.6612499999999999,
+   "n_seeds": 4,
+   "cent30_final": 0.06820000000000001,
+   "cent30_lasttask": 0.682,
+   "derpp30_final": 0.2567,
+   "naive30_final": 0.066125,
+   "G1_learn>=0.45": true,
+   "G2_centlearn>=0.55": true,
+   "G3_signal": true
+  }
+ },
+ "norm": "bn",
+ "rounds": 30
+}

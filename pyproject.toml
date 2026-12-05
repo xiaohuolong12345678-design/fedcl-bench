@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fedcl-bench"
+version = "0.1.0"
+description = "A unified, pip-installable benchmark and toolkit for Federated Class-Incremental Learning (FedCL): partition protocols x class orders x client counts with standard forgetting/transfer metrics."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Xin Chen", email = "221125030395@zjut.edu.cn" }]
+keywords = ["federated learning", "class-incremental learning", "continual learning", "benchmark", "catastrophic forgetting"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "statsmodels>=0.14",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.0", "torchvision>=0.15"]
+
+[project.scripts]
+fedcl-bench = "fedcl_bench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/xinchen-zjut/fedcl-bench"
+
+[tool.setuptools.packages.find]
+where = ["src"]
