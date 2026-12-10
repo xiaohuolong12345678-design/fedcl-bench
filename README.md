@@ -9,9 +9,10 @@ accuracy matrix for each run so comparisons can be scoped to explicit settings.
 > historical three-way analysis use BatchNorm. Its pooled effect sizes do not
 > isolate a client-count effect. The historical FedProx and EWC options compute
 > penalty values from detached tensors, so the penalties do not affect parameter
-> gradients. Do not use those runs as evaluations of FedProx or EWC. The original
-> files in `results/` remain available for provenance, not as validated benchmark
-> results.
+> gradients. The stored-logit replay option (`derpp`) can produce a non-finite
+> loss when it compares masked logits with finite stored targets before all
+> classes are seen. Do not use those historical runs as validated method
+> comparisons. The original files in `results/` remain available for provenance.
 
 ## Install
 
