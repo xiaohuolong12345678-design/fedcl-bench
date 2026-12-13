@@ -1,0 +1,33 @@
+{
+  "manifest_sha256": "0716ef88a79f85770294bf1cea22581aa7be0ff5cc5dc5f9928c4636a4139aea",
+  "runs": [
+    {
+      "method": "naive",
+      "seed": 0,
+      "test_accuracy": 0.022,
+      "test_reads": 2000,
+      "validation_forgetting": 0.07625000000000001
+    },
+    {
+      "method": "replay",
+      "seed": 0,
+      "test_accuracy": 0.026,
+      "test_reads": 2000,
+      "validation_forgetting": 0.06625
+    },
+    {
+      "method": "naive",
+      "seed": 1,
+      "test_accuracy": 0.0195,
+      "test_reads": 2000,
+      "validation_forgetting": 0.08875000000000001
+    },
+    {
+      "method": "replay",
+      "seed": 1,
+      "test_accuracy": 0.0625,
+      "test_reads": 2000,
+      "validation_forgetting": 0.0275
+    }
+  ]
+}

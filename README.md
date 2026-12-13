@@ -81,3 +81,14 @@ that a current run will reproduce the archived outputs.
 ## License
 
 MIT
+
+## Frozen-split workflow check (`pilot/`)
+
+`pilot/` contains the frozen-split workflow check: the verification script
+(`run_split_pilot.py`), the robot706 launch wrapper, the frozen manifest
+(train/validation/test sample IDs with content hashes and client assignments),
+and the verified results of four short runs (sequential FedAvg and replay,
+two paired seeds). Re-running `run_split_pilot.py verify` against these
+records re-derives the reported validation forgetting and test accuracy and
+confirms each test batch read exactly the listed 2,000 test samples. This is
+a workflow and traceability check, not a fully trained benchmark.
