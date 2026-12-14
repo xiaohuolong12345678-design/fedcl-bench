@@ -21,7 +21,8 @@ from scipy import stats
 def load_results(raw_dir):
     rows = []
     for p in sorted(glob.glob(os.path.join(raw_dir, "*.json"))):
-        r = json.load(open(p))
+        with open(p) as stream:
+            r = json.load(stream)
         c = r["config"]
         rows.append({
             "run_id": r["run_id"],

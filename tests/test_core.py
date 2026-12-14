@@ -52,7 +52,7 @@ def test_metrics_from_known_matrix():
     ])
     final = R[-1]
     final_avg = np.nanmean(final)
-    forget = np.nanmax(R[:-1], axis=0) - final
+    forget = np.nanmax(R[:-1, :-1], axis=0) - final[:-1]
     assert abs(final_avg - (0.1 + 0.3 + 0.6) / 3) < 1e-9
     assert abs(forget[0] - (0.8 - 0.1)) < 1e-9
     assert abs(forget[1] - (0.7 - 0.3)) < 1e-9
@@ -68,9 +68,9 @@ def test_stats_loader_roundtrip(tmp_path):
     cfg = dict(dataset="cifar100", method="naive", partitioner="dirichlet",
                alpha=0.1, n_clients=10, order="seed1", seed=0, num_tasks=10,
                rounds_per_task=10, norm="bn")
-    json.dump({"run_id": "x", "config": cfg, "final_avg_acc": 0.5,
-               "avg_incremental_acc": 0.55, "forgetting": 0.2,
-               "backward_transfer": -0.2, "note": "", "wall_time_s": 60.0},
-              open(raw / "x.json", "w"))
+    with (raw / "x.json").open("w") as stream:
+        json.dump({"run_id": "x", "config": cfg, "final_avg_acc": 0.5,
+                   "avg_incremental_acc": 0.55, "forgetting": 0.2,
+                   "backward_transfer": -0.2, "note": "", "wall_time_s": 60.0}, stream)
     df = load_results(str(raw))
     assert len(df) == 1 and abs(df.iloc[0].final_acc - 0.5) < 1e-9

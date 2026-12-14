@@ -69,7 +69,7 @@ def _rng(seed, *parts):
     return np.random.RandomState(int(h[:8], 16))
 
 
-def evaluate(model, test_x_norm, test_y, classes_seen, device, cfg):
+def evaluate(model, test_x_norm, test_y, classes_seen, device, cfg, *, on_batch=None):
     """``test_x_norm`` is a pre-normalised float32 NCHW array subset."""
     mask = torch.zeros(model.n_classes, dtype=torch.bool, device=device)
     mask[list(classes_seen)] = True
@@ -80,22 +80,31 @@ def evaluate(model, test_x_norm, test_y, classes_seen, device, cfg):
             xi = torch.from_numpy(np.ascontiguousarray(test_x_norm[s : s + cfg.eval_batch])).to(device)
             yi = torch.from_numpy(test_y[s : s + cfg.eval_batch]).long().to(device)
             pred = model(xi, mask=mask).argmax(1)
-            correct += int((pred == yi).sum())
+            hits = int((pred == yi).sum())
+            correct += hits
+            if on_batch is not None:
+                on_batch(s, s + len(yi), hits)
     return correct / max(1, len(test_y))
 
 
-def run_single(cfg: RunConfig, out_dir: str, log=print) -> dict:
+def run_single(cfg: RunConfig, out_dir: str, log=print, *, validation=None) -> dict:
+    """Run the legacy benchmark, or use an explicit validation-only protocol."""
     os.makedirs(out_dir, exist_ok=True)
     rid = cfg.run_id()
     path = os.path.join(out_dir, f"{rid}.json")
     if os.path.exists(path):
+        if validation is not None:
+            raise FileExistsError(path)
         log(f"[skip] {rid}")
         return json.load(open(path))
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if validation is not None and device != "cuda":
+        raise RuntimeError("the validation pilot requires its assigned CUDA device")
     torch.manual_seed(cfg.seed)
     np.random.seed(cfg.seed)
 
-    stream = get_stream(cfg.dataset, cfg.order, cfg.num_tasks, cfg.image_net_r_dir)
+    stream = (get_stream(cfg.dataset, cfg.order, cfg.num_tasks, cfg.image_net_r_dir)
+              if validation is None else validation.stream)
     model = make_model(cfg.dataset, stream.n_classes, norm=cfg.norm).to(device)
     method = FedCLMethod(cfg.method, model, device, stream.n_classes, cfg)
     param_bytes = sum(p.numel() for p in model.parameters()) * 4
@@ -106,11 +115,13 @@ def run_single(cfg: RunConfig, out_dir: str, log=print) -> dict:
     random_acc = np.full(cfg.num_tasks, np.nan)   # random-init acc per task (FwT baseline)
     task_train_counts = np.zeros(cfg.num_tasks)
     task_wall = []
-    test_norm = prenormalize(stream.test_x)       # one-time normalised test cache
-    for j, tcls in enumerate(stream.tasks):       # random-init reference accuracies
-        m = np.isin(stream.test_y, tcls)
-        random_acc[j] = evaluate(model, test_norm[m], stream.test_y[m],
-                                 tcls, device, cfg)
+    # For an explicit validation protocol these arrays contain validation only.
+    test_norm = prenormalize(stream.test_x)
+    if validation is None:
+        for j, tcls in enumerate(stream.tasks):
+            m = np.isin(stream.test_y, tcls)
+            random_acc[j] = evaluate(model, test_norm[m], stream.test_y[m],
+                                     tcls, device, cfg)
     t0 = time.time()
     for t in range(cfg.num_tasks):
         t_task = time.time()
@@ -126,11 +137,14 @@ def run_single(cfg: RunConfig, out_dir: str, log=print) -> dict:
             if cfg.cap_per_client is not None:
                 idx = cap_per_client(idx, y, cfg.cap_per_client, rng_part)
             clients_data.append((x[idx], y[idx]))
+        if validation is not None:
+            validation.check_partition(t, idx_lists)
         seen = sorted({c for tt in stream.tasks[: t + 1] for c in tt})
         mask = method._seen_mask(seen)
-        pre_acc[t] = evaluate(model, test_norm[np.isin(stream.test_y, classes)],
-                              stream.test_y[np.isin(stream.test_y, classes)],
-                              seen, device, cfg)
+        if validation is None:
+            pre_acc[t] = evaluate(model, test_norm[np.isin(stream.test_y, classes)],
+                                  stream.test_y[np.isin(stream.test_y, classes)],
+                                  seen, device, cfg)
         method.begin_task(t, classes, seen, clients_data)
         for r in range(cfg.rounds_per_task):
             states = []
@@ -141,15 +155,20 @@ def run_single(cfg: RunConfig, out_dir: str, log=print) -> dict:
             method.post_round()
         method.post_task(t)
         task_wall.append(round(time.time() - t_task, 1))
+        if validation is not None:
+            validation.check_parameters(model)
         for j in range(t + 1):
             tcls = stream.tasks[j]
             m = np.isin(stream.test_y, tcls)
+            on_batch = None if validation is None else validation.on_batch(t, j, m)
             acc_matrix[t, j] = evaluate(model, test_norm[m], stream.test_y[m],
-                                        seen, device, cfg)
+                                        seen, device, cfg, on_batch=on_batch)
         log(f"[{rid}] task {t+1}/{cfg.num_tasks} "
             f"acc_now={acc_matrix[t, t]:.3f} elapsed={time.time()-t0:.0f}s")
 
     T = cfg.num_tasks
+    if validation is not None:
+        return validation.finish(path, model, acc_matrix, cfg, time.time() - t0)
     final_per_task = acc_matrix[T - 1]
     final_avg = float(np.nanmean(final_per_task))
     avg_inc = float(np.mean([np.nanmean(acc_matrix[t, : t + 1]) for t in range(T)]))

@@ -12,7 +12,11 @@ accuracy matrix for each run so comparisons can be scoped to explicit settings.
 > gradients. The stored-logit replay option (`derpp`) can produce a non-finite
 > loss when it compares masked logits with finite stored targets before all
 > classes are seen. Do not use those historical runs as validated method
-> comparisons. The original files in `results/` remain available for provenance.
+> comparisons. The historical calibration also used official CIFAR-100 test
+> scores to select normalization. The archived `forward_transfer` field uses
+> different candidate classes for the random and pre-training scores. Neither
+> the old selection results nor that field should be treated as independent
+> performance evidence. The original files in `results/` remain for provenance.
 
 ## Install
 
@@ -84,11 +88,43 @@ MIT
 
 ## Frozen-split workflow check (`pilot/`)
 
-`pilot/` contains the frozen-split workflow check: the verification script
-(`run_split_pilot.py`), the robot706 launch wrapper, the frozen manifest
-(train/validation/test sample IDs with content hashes and client assignments),
-and the verified results of four short runs (sequential FedAvg and replay,
-two paired seeds). Re-running `run_split_pilot.py verify` against these
-records re-derives the reported validation forgetting and test accuracy and
-confirms each test batch read exactly the listed 2,000 test samples. This is
-a workflow and traceability check, not a fully trained benchmark.
+From the root of this checkout, run the read-only check with Python 3.9+
+(standard library only, no GPU, dataset, or package installation):
+
+```bash
+python -I pilot/check_records.py
+```
+
+The checker verifies the frozen manifest and source digests, split disjointness
+by ID and pixel digest, and coverage of each training task by the client plan.
+It checks ordered evaluation IDs and batch sizes in `pilot/records/`, rebuilds
+the validation matrices and four pairs of metrics from batch counts, and
+compares them with `pilot/verified.json`. Each run covers 3,000 validation
+reads across five stages and 2,000 test reads at the end. These short runs
+check traceability, not relative method performance.
+
+The logs link validation and test start by checkpoint digest. They do not
+contain predictions or prove that a model produced the logged counts. Model
+weights and CIFAR-100 images are not distributed. With the original weights,
+add `--checkpoints PATH`, where `PATH/<run_id>/last.pth` holds each file.
+
+`run_split_pilot.py` and `launch_split_pilot.sh` are the original experiment
+sources, not the public record checker. The latter is specific to the original
+cluster. To reconstruct the deployment, copy `pilot/run_split_pilot.py` to
+`scripts/run_split_pilot.py` in a new directory and copy **only** the five
+`src/fedcl_bench/` files listed in `pilot/manifest.json` into the same relative
+paths there. Set `PYTHONPATH` to that new directory's `src` and place a copy
+of `manifest.json` in an otherwise empty `evidence/` directory. Use the
+versions in `manifest.json` and the official `cifar-100-python/{train,test}`
+files under `DATA`. Run from the new directory on an allocated CUDA device:
+
+```bash
+python scripts/run_split_pilot.py train --data DATA --out evidence
+python scripts/run_split_pilot.py test --data DATA --out evidence
+python scripts/run_split_pilot.py verify --data DATA --out evidence
+```
+
+The original `verify` stage needs the resulting checkpoint files and writes a
+new `verified.json`. Do not point it at `pilot/`. A new training run may give
+different numerical results. The package version is `0.1.0`; `v0.2` in the
+historical commit message is not a package version.
